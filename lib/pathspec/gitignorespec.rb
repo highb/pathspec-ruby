@@ -88,8 +88,9 @@ class PathSpec
                      '/'
                    end
 
-        # Build regular expression from pattern.
-        regex = +'^'
+        # Build regular expression from pattern. File names can contain
+        # newlines, so match the whole path and let '.' match them too.
+        regex = +'(?m)\A'
         need_slash = false
         regex_end = pattern_segs.size - 1
         pattern_segs.each_index do |i|
@@ -146,7 +147,7 @@ class PathSpec
           end
         end
 
-        regex.concat('$')
+        regex.concat('\z')
         super(regex)
 
         # Copy original pattern
