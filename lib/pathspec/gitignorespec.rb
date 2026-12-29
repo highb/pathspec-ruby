@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'pathspec/bracket_expression'
 require 'pathspec/regexspec'
 
 class PathSpec
@@ -194,64 +195,12 @@ class PathSpec
         elsif char == '?'
           regex += '[^/]'
 
-          # Braket expression wildcard. Except for the beginning
-          # exclamation mark or caret, the whole braket expression can be
-          # used directly as regex but we have to find where the expression
-          # ends.
-          # - "[][!]" matchs ']', '[' and '!'.
-          # - "[]-]" matchs ']' and '-'.
-          # - "[!]a-]" matchs any character except ']', 'a' and '-'.
+          # Bracket expression. If it is never closed, treat the opening
+          # bracket as a literal.
         elsif char == '['
-          j = i
-          # Pass brack expression negation.
-          j += 1 if j < pattern.size && %w[! ^].include?(pattern[j].chr)
-
-          # Pass first closing braket if it is at the beginning of the
-          # expression.
-          j += 1 if j < pattern.size && pattern[j].chr == ']'
-
-          # Find closing braket. Stop once we reach the end or find it.
-          j += 1 while j < pattern.size && pattern[j].chr != ']'
-
-          if j < pattern.size
-            expr = '['
-
-            # Braket expression needs to be negated. POSIX leaves "[^...]"
-            # undefined in a glob pattern, but Git treats it as "[!...]".
-            if %w[! ^].include?(pattern[i].chr)
-              expr += '^'
-              i += 1
-            end
-
-            # Escape brackets contained within pattern
-            if pattern[i].chr == ']' && i != j
-              expr += '\]'
-              i += 1
-            end
-
-            # Build regex braket expression. Escape slashes so they are
-            # treated as literal slashes by regex as defined by POSIX.
-            expr += pattern[i..j].sub('\\', '\\\\')
-
-            # Add regex braket expression to regex result.
-            regex += expr
-
-            # Found end of braket expression. Increment j to be one past
-            # the closing braket:
-            #
-            #  [...]
-            #   ^   ^
-            #   i   j
-            #
-            j += 1
-            # Set i to one past the closing braket.
-            i = j
-
-            # Failed to find closing braket, treat opening braket as a
-            # braket literal instead of as an expression.
-          else
-            regex += '\['
-          end
+          bracket, length = BracketExpression.translate(pattern[i..])
+          regex += bracket || '\['
+          i += length || 0
 
           # Regular character, escape it for regex.
         else

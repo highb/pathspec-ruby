@@ -184,13 +184,6 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to be_inclusive }
   end
 
-  describe 'handles brackets with escaped characters' do
-    # subject { GitIgnoreSpec.new 'back[\\]slash' }
-    # it { is_expected.to match('back\\slash') }
-    # it { is_expected.to_not match('back\\\\slash') }
-    # it { is_expected.to be_inclusive }
-  end
-
   describe 'handles negated brackets' do
     subject { PathSpec::GitIgnoreSpec.new 'ab[!cd]ef' }
     it { is_expected.to_not match('abcef') }
@@ -322,5 +315,69 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to match('foo/spam') }
     it { is_expected.to match('foo/spam/bar') }
     it { is_expected.to_not match('bar/foo/spam') }
+  end
+end
+
+describe PathSpec::GitIgnoreSpec, 'bracket expressions' do
+  describe 'follows git for the contents of brackets' do
+    samples = ' &+-5:Z[\\]^abcdz'.chars
+
+    # Each pattern is listed with the samples it matches.
+    {
+      # Backslash escapes
+      '[\\\\]' => '\\',
+      '[\\]a]' => ']a',
+      '[a\\]]' => ']a',
+      '[\\d]' => 'd',
+      '[a\\-z]' => '-az',
+      '[Z-\\]]' => 'Z[\\]',
+      # Characters that are special in a Ruby set
+      '[[]' => '[',
+      '[a[]' => '[a',
+      '[a&&b]' => '&ab',
+      # Character classes
+      '[[:digit:]]' => '5',
+      '[[:alpha:]-]' => '-Zabcdz',
+      '[![:graph:]]' => ' ',
+      '[[:foo:]]' => '',
+      '[a[:foo:]]' => '',
+      '[![:foo:]]' => '',
+      # Hyphens and ranges
+      '[z-a]' => 'z',
+      '[-a]' => '-a',
+      '[a-]' => '-a',
+      '[a-c-z]' => '-abcz',
+      '[]-a]' => ']^a',
+      '[!]-z]' => ' &+-5:Z[\\'
+    }.each do |pattern, matching|
+      it "handles #{pattern}" do
+        spec = PathSpec::GitIgnoreSpec.new "x#{pattern}"
+        expect(samples.select { |char| spec.match("x#{char}") }.join).to eq(matching)
+      end
+    end
+  end
+
+  describe 'does not treat an unknown character class as literal text' do
+    subject { PathSpec::GitIgnoreSpec.new '[[:foo:]]' }
+    it { is_expected.to_not match('[o]') }
+  end
+
+  describe 'only matches ASCII characters with character classes' do
+    subject { PathSpec::GitIgnoreSpec.new '[[:alpha:][:digit:]]' }
+    it { is_expected.to_not match("\u00e9") }
+    it { is_expected.to_not match("\u0665") }
+  end
+
+  describe 'with Ruby warnings turned on' do
+    around do |example|
+      verbose = $VERBOSE
+      $VERBOSE = true
+      example.run
+      $VERBOSE = verbose
+    end
+
+    it 'does not warn about brackets with overlapping items' do
+      expect { PathSpec::GitIgnoreSpec.new '[aa-c[:alpha:]]' }.to_not output.to_stderr
+    end
   end
 end
