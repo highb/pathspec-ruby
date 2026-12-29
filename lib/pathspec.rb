@@ -40,7 +40,11 @@ class PathSpec
 
     Find.find(root) do |path|
       relpath = Pathname.new(path).relative_path_from(rootpath).to_s
-      relpath += '/' if File.directory? path
+      # The root is where to look, not a result
+      next if relpath == '.'
+
+      # Git doesn't treat a symlink to a directory as a directory
+      relpath += '/' if File.directory?(path) && !File.symlink?(path)
       matching << path if match(relpath)
     end
 
