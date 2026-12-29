@@ -18,8 +18,9 @@ class PathSpec
         @inclusive = nil
 
         # A blank pattern is a null-operation (neither includes nor
-        # excludes files).
-      elsif pattern.empty? # rubocop:disable Lint/DuplicateBranch
+        # excludes files). This also holds when nothing is left after the
+        # leading '!' and/or back-slash that are removed below.
+      elsif /\A!?\\?\z/.match?(pattern) # rubocop:disable Lint/DuplicateBranch
         @regex = nil
         @inclusive = nil
 
