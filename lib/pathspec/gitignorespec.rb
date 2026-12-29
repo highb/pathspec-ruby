@@ -195,8 +195,8 @@ class PathSpec
           regex += '[^/]'
 
           # Braket expression wildcard. Except for the beginning
-          # exclamation mark, the whole braket expression can be used
-          # directly as regex but we have to find where the expression
+          # exclamation mark or caret, the whole braket expression can be
+          # used directly as regex but we have to find where the expression
           # ends.
           # - "[][!]" matchs ']', '[' and '!'.
           # - "[]-]" matchs ']' and '-'.
@@ -204,7 +204,7 @@ class PathSpec
         elsif char == '['
           j = i
           # Pass brack expression negation.
-          j += 1 if j < pattern.size && pattern[j].chr == '!'
+          j += 1 if j < pattern.size && %w[! ^].include?(pattern[j].chr)
 
           # Pass first closing braket if it is at the beginning of the
           # expression.
@@ -216,19 +216,10 @@ class PathSpec
           if j < pattern.size
             expr = '['
 
-            # Braket expression needs to be negated.
-            case pattern[i].chr
-            when '!'
+            # Braket expression needs to be negated. POSIX leaves "[^...]"
+            # undefined in a glob pattern, but Git treats it as "[!...]".
+            if %w[! ^].include?(pattern[i].chr)
               expr += '^'
-              i += 1
-
-              # POSIX declares that the regex braket expression negation
-              # "[^...]" is undefined in a glob pattern. Python's
-              # `fnmatch.translate()` escapes the caret ('^') as a
-              # literal. To maintain consistency with undefined behavior,
-              # I am escaping the '^' as well.
-            when '^'
-              expr += '\\^'
               i += 1
             end
 

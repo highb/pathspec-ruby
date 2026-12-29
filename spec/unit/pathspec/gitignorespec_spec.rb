@@ -173,7 +173,8 @@ describe PathSpec::GitIgnoreSpec do
 
   describe 'handles brackets with carats' do
     subject { PathSpec::GitIgnoreSpec.new '*[^]' }
-    it { is_expected.to match('myfavorite^') }
+    it { is_expected.to match('myfavorite[^]') }
+    it { is_expected.to_not match('myfavorite^') }
     it { is_expected.to be_inclusive }
   end
 
@@ -195,6 +196,26 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to_not match('abcef') }
     it { is_expected.to match('abzef') }
     it { is_expected.to be_inclusive }
+  end
+
+  describe 'handles brackets negated with a caret' do
+    subject { PathSpec::GitIgnoreSpec.new 'ab[^cd]ef' }
+    it { is_expected.to_not match('abcef') }
+    it { is_expected.to match('abzef') }
+    it { is_expected.to be_inclusive }
+  end
+
+  describe 'handles ranges negated with a caret' do
+    subject { PathSpec::GitIgnoreSpec.new '[^0-9].txt' }
+    it { is_expected.to_not match('5.txt') }
+    it { is_expected.to match('a.txt') }
+  end
+
+  describe 'handles a closing bracket right after a negating caret' do
+    subject { PathSpec::GitIgnoreSpec.new '[^]a]' }
+    it { is_expected.to_not match(']') }
+    it { is_expected.to_not match('a') }
+    it { is_expected.to match('b') }
   end
 
   # A leading slash matches the beginning of the pathname. For example, "/*.c"
