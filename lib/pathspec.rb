@@ -84,7 +84,12 @@ class PathSpec
 
     if obj.respond_to?(:each_line)
       obj.each_line do |l|
-        spec = spec_class.new(l.rstrip)
+        # Git reads bytes, so a badly encoded line doesn't affect the others
+        l = l.dup.force_encoding(Encoding::UTF_8).scrub unless l.valid_encoding?
+        line = l.rstrip
+        # Git specs need to know if a trailing back-slash is escaping a space.
+        line = l.chomp if type == :git && line.end_with?('\\')
+        spec = spec_class.new(line)
 
         @specs << spec if !spec.regex.nil? && !spec.inclusive?.nil?
       end

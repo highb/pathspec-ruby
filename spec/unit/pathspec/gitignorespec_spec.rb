@@ -53,8 +53,25 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to be_inclusive }
   end
 
-  # This is not handled properly yet
-  describe 'does not ignore escaped trailing spaces'
+  describe 'does not ignore escaped trailing spaces' do
+    subject { PathSpec::GitIgnoreSpec.new 'foo\\ ' }
+    it { is_expected.to match('foo ') }
+    it { is_expected.to_not match('foo') }
+    it { is_expected.to be_inclusive }
+  end
+
+  describe 'ignores trailing spaces after an escaped one' do
+    subject { PathSpec::GitIgnoreSpec.new 'dir/foo\\   ' }
+    it { is_expected.to match('dir/foo ') }
+    it { is_expected.to_not match('dir/foo') }
+    it { is_expected.to_not match('dir/foo   ') }
+  end
+
+  describe 'ignores trailing spaces after an escaped backslash' do
+    subject { PathSpec::GitIgnoreSpec.new 'foo\\\\ ' }
+    it { is_expected.to match('foo\\') }
+    it { is_expected.to_not match('foo\\ ') }
+  end
 
   # An optional prefix "!" which negates the pattern; any matching file excluded
   # by a previous pattern will become included again. It is not possible to
