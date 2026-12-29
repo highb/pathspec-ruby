@@ -5,6 +5,17 @@ require 'fakefs/safe'
 require 'pathspec'
 require 'fakefs/spec_helpers'
 
+describe PathSpec, 'with a trailing backslash' do
+  it 'ignores the line' do
+    expect(PathSpec.new("foo\\\n")).to be_empty
+    expect(PathSpec.new("foo\\\r\n")).to be_empty
+  end
+
+  it 'keeps the line if the backslash is escaping a space' do
+    expect(PathSpec.new("foo\\ \n")).to_not be_empty
+  end
+end
+
 describe PathSpec do
   shared_examples 'standard gitignore negation' do
     it { is_expected.not_to match('important.txt') }
