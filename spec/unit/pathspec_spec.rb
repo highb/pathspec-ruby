@@ -386,3 +386,11 @@ REGEX
     end
   end
 end
+
+describe PathSpec, 'with a bare ! line' do
+  subject { PathSpec.new "foo\n!\nbar\n" }
+
+  it { is_expected.to match('foo') }
+  it { is_expected.to match('bar') }
+  it { is_expected.not_to match('baz') }
+end

@@ -70,6 +70,16 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to_not match('!important.txt') }
   end
 
+  # Nothing is left to match once the leading "!" and/or backslash is removed.
+  ['!', '\\', '!\\'].each do |pattern|
+    describe "does nothing for a bare #{pattern}" do
+      subject { PathSpec::GitIgnoreSpec.new pattern }
+      it { is_expected.to_not match('foo.tmp') }
+      it { is_expected.to_not match(pattern) }
+      it { is_expected.to_not be_inclusive }
+    end
+  end
+
   # If the pattern ends with a slash, it is removed for the purpose of the
   # following description, but it would only find a match with a directory. In
   # other words, foo/ will match a directory foo and paths underneath it, but
