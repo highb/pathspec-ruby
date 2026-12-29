@@ -8,7 +8,9 @@ class PathSpec
     attr_reader :regex, :pattern
 
     def initialize(original_pattern) # rubocop:disable Metrics/CyclomaticComplexity
-      pattern = original_pattern.strip unless original_pattern.nil?
+      # Trailing spaces are ignored unless they are escaped with a back-slash.
+      # strip removes the escaped space too, so add it back.
+      pattern = "#{original_pattern.strip}#{original_pattern[/(?<!\\)(?:\\\\)*\\( ) *\r?\n?\z/, 1]}"
 
       # A pattern starting with a hash ('#') serves as a comment
       # (neither includes nor excludes files). Escape the hash with a
