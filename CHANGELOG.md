@@ -1,5 +1,13 @@
 # pathspec-ruby CHANGELOG
 
+## 3.0.2 (Patch Release)
+
+### Note
+
+This is a version bump only release. The gemspec version was still 2.1.0 when 3.0.0 and 3.0.1 were tagged, so neither version was published to RubyGems. This is the first 3.x release available there.
+
+For the actual feature changes and improvements, see the [3.0.0 release](https://github.com/highb/pathspec-ruby/releases/tag/3.0.0).
+
 ## 3.0.1 (Patch Release)
 
 ### Note
