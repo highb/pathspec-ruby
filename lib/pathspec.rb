@@ -27,8 +27,15 @@ class PathSpec
   alias match? match
 
   def specs_matching(path)
+    git_path = nil
+
     @specs.select do |spec|
-      spec if spec.match(path)
+      if spec.is_a?(GitIgnoreSpec)
+        spec.match(git_path ||= normalize_path(path))
+      else
+        # A regex may be looking for './' or '//', so it gets the path as given.
+        spec.match(path)
+      end
     end
   end
 
@@ -112,5 +119,16 @@ class PathSpec
     else
       raise "Unknown spec type #{type}"
     end
+  end
+
+  private
+
+  # Drop './' and repeated slashes, like git does. A trailing slash is kept
+  # because it marks a directory, and so are slashes at the very start. The
+  # root directory ('.' or './') and '..' are left alone.
+  def normalize_path(path)
+    return path unless %r{//|\./|/\.\z}.match?(path)
+
+    path.gsub(%r{(?<=[^/])/(?:\.?/|\.\z)+}, '/').sub(%r{\A\./(?!\z)}, '')
   end
 end
