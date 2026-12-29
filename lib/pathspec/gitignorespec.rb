@@ -30,8 +30,9 @@ class PathSpec
         @inclusive = nil
 
         # EDGE CASE: According to git check-ignore (v2.4.1)), a single '/'
-        # does not match any file
-      elsif pattern == '/' # rubocop:disable Lint/DuplicateBranch
+        # does not match any file. Neither does a back-slash with nothing
+        # after it.
+      elsif ['/', '\\', '!\\'].include?(pattern) # rubocop:disable Lint/DuplicateBranch
         @regex = nil
         @inclusive = nil
 
@@ -48,10 +49,6 @@ class PathSpec
         else
           @inclusive = true
         end
-
-        # Remove leading back-slash escape for escaped hash ('#') or
-        # exclamation mark ('!').
-        pattern = pattern[1..] if pattern.start_with?('\\')
 
         # Split pattern into segments. -1 to allow trailing slashes.
         pattern_segs = pattern.split('/', -1)
