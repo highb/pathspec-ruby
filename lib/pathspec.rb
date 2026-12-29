@@ -71,7 +71,12 @@ class PathSpec
 
   # Generate specs from a filename, such as a .gitignore
   def self.from_filename(filename, type = :git)
-    File.open(filename, 'r') { |io| from_lines(io, type) }
+    File.open(filename, 'r') do |io|
+      # Git skips a UTF-8 byte order mark at the start of the file
+      start = io.read(3)
+      io.ungetbyte(start) unless start == "\xEF\xBB\xBF".b
+      from_lines(io, type)
+    end
   end
 
   def self.from_lines(lines, type = :git)

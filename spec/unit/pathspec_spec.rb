@@ -340,7 +340,7 @@ REGEX
 
     context '#from_filename' do
       it 'forwards the type argument' do
-        io = double
+        io = StringIO.new(+'ab*a')
 
         expect(File).to receive(:open).and_yield(io)
         expect(PathSpec).to receive(:from_lines).with(io, :regex)
