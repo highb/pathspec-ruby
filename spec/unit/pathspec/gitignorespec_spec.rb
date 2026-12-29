@@ -278,6 +278,32 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to match('123/a/x/b') }
   end
 
+  describe 'handles **/ as everything inside any directory' do
+    ['**/', '/**/', '**/**/'].each do |pattern|
+      context "with #{pattern}" do
+        subject { PathSpec::GitIgnoreSpec.new pattern }
+        it { is_expected.to match('d/') }
+        it { is_expected.to match('d/a') }
+        it { is_expected.to match('d/e/f') }
+        it { is_expected.to_not match('a') }
+      end
+    end
+  end
+
+  describe 'handles repeated leading ** as a single **' do
+    subject { PathSpec::GitIgnoreSpec.new '**/**/x' }
+    it { is_expected.to match('x') }
+    it { is_expected.to match('d/x') }
+    it { is_expected.to match('d/e/x') }
+    it { is_expected.to_not match('d/y') }
+  end
+
+  describe 'matches all paths when given **/**' do
+    subject { PathSpec::GitIgnoreSpec.new '**/**' }
+    it { is_expected.to match('a') }
+    it { is_expected.to match('d/a') }
+  end
+
   # Other consecutive asterisks are considered invalid.
   describe 'considers other consecutive asterisks invalid' do
     subject { PathSpec::GitIgnoreSpec.new 'a/***/b' }
