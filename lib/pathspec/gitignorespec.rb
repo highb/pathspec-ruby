@@ -75,6 +75,14 @@ class PathSpec
           pattern_segs.insert(0, '**') if pattern_segs[0] != '**'
         end
 
+        # Repeated leading double-asterisks mean the same as a single one.
+        pattern_segs.shift while pattern_segs[0] == '**' && pattern_segs[1] == '**'
+
+        # EDGE CASE: '**/' matches everything except files in the root. This
+        # is equivalent to "*/**". Leave '!**/' alone because git only
+        # re-includes the directories themselves, not the files in them.
+        pattern_segs[0] = '*' if @inclusive && pattern_segs == ['**', '']
+
         # A pattern ending with a slash ('/') will match all descendant
         # paths of if it is a directory but not if it is a regular file.
         # This is equivilent to "{pattern}/**". So, set last segment to

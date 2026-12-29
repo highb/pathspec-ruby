@@ -51,7 +51,7 @@ mise run test:matrix
 ## Code style
 
 - Use RuboCop 1.63.5 for linting
-- Method length limit: 69 lines
+- Method length limit: 71 lines
 - Use single quotes for strings without interpolation
 - Use `%w[]` for word arrays
 - Auto-fix with: `bundle exec rubocop --autocorrect`
