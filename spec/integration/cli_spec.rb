@@ -34,6 +34,31 @@ describe 'pathspec-rb CLI' do
       expect(status.exitstatus).to eq(2)
     end
 
+    it 'shows error if there is no .gitignore to load by default' do
+      Dir.mktmpdir do |dir|
+        stdout, stderr, status = Dir.chdir(dir) { run_cli('match', 'test.txt') }
+        expect(stdout).to include("Error: I couldn't read .gitignore")
+        expect(stderr).to be_empty
+        expect(status.exitstatus).to eq(2)
+      end
+    end
+
+    it 'shows error if the spec file is a directory' do
+      Dir.mktmpdir do |dir|
+        stdout, stderr, status = run_cli('-f', dir, 'match', 'test.txt')
+        expect(stdout).to include("Error: I couldn't read #{dir}")
+        expect(stderr).to be_empty
+        expect(status.exitstatus).to eq(2)
+      end
+    end
+
+    it 'shows error if the path given to tree does not exist' do
+      stdout, stderr, status = run_cli('-f', gitignore_simple, 'tree', '/nonexistent/dir')
+      expect(stdout).to include("Error: I couldn't read /nonexistent/dir")
+      expect(stderr).to be_empty
+      expect(status.exitstatus).to eq(2)
+    end
+
     it 'shows error for unknown subcommand' do
       stdout, _stderr, status = run_cli('-f', gitignore_simple, 'unknown_command', 'test.txt')
       expect(stdout).to include('Unknown sub-command unknown_command')

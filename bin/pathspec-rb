@@ -21,11 +21,6 @@ EXIT STATUS:
 '
   opts.on('-f', '--file FILENAME', String,
           'A spec file to load. Default: .gitignore') do |filename|
-    unless File.readable?(filename)
-      puts "Error: I couldn't read #{filename}"
-      exit 2
-    end
-
     options[:spec_filename] = filename
   end
   opts.on('-t', '--type [git|regex]', %i[git regex],
@@ -42,7 +37,12 @@ optparser.parse!
 command = ARGV[0]
 path = ARGV[1]
 if path
-  spec = PathSpec.from_filename(options[:spec_filename], options[:spec_type])
+  begin
+    spec = PathSpec.from_filename(options[:spec_filename], options[:spec_type])
+  rescue SystemCallError
+    puts "Error: I couldn't read #{options[:spec_filename]}"
+    exit 2
+  end
 else
   puts optparser.help
   exit 2
@@ -58,6 +58,11 @@ when 'specs_match'
     exit 1
   end
 when 'tree'
+  unless File.exist?(path)
+    puts "Error: I couldn't read #{path}"
+    exit 2
+  end
+
   tree_matches = spec.match_tree(path)
   if tree_matches.any?
     puts "Files in #{path} that match #{options[:spec_filename]}" if options[:verbose]
