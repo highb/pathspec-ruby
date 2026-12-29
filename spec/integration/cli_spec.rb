@@ -69,6 +69,18 @@ describe 'pathspec-rb CLI' do
       end
     end
 
+    context 'with an escaped trailing space' do
+      it 'only matches the path ending with a space' do
+        Dir.mktmpdir do |dir|
+          gitignore = File.join(dir, '.gitignore')
+          File.write(gitignore, "foo\\ \n")
+
+          expect(run_cli('-f', gitignore, 'match', 'foo ').last.exitstatus).to eq(0)
+          expect(run_cli('-f', gitignore, 'match', 'foo').last.exitstatus).to eq(1)
+        end
+      end
+    end
+
     context 'with negated pattern' do
       it 'does not match negated paths' do
         _stdout, _stderr, status = run_cli('-f', gitignore_readme, 'match', 'abc/important.txt')
