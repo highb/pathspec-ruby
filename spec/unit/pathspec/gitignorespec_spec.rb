@@ -45,6 +45,30 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to be_inclusive }
   end
 
+  describe 'matches a leading escaped wildcard literally' do
+    it { expect(PathSpec::GitIgnoreSpec.new('\*x')).to match('*x') }
+    it { expect(PathSpec::GitIgnoreSpec.new('\*x')).to_not match('ax') }
+    it { expect(PathSpec::GitIgnoreSpec.new('\?x')).to_not match('ax') }
+    it { expect(PathSpec::GitIgnoreSpec.new('\[ab]')).to match('[ab]') }
+    it { expect(PathSpec::GitIgnoreSpec.new('\[ab]')).to_not match('a') }
+    it { expect(PathSpec::GitIgnoreSpec.new('!\*x')).to_not match('ax') }
+  end
+
+  describe 'matches a leading escaped backslash literally' do
+    subject { PathSpec::GitIgnoreSpec.new '\\\\foo' }
+    it { is_expected.to match('\\foo') }
+    it { is_expected.to_not match('foo') }
+  end
+
+  ['\\', '!\\'].each do |pattern|
+    describe "does nothing for #{pattern} with nothing after it" do
+      subject { PathSpec::GitIgnoreSpec.new pattern }
+      it { is_expected.to_not match('foo') }
+      it { is_expected.to_not match('foo/') }
+      it { is_expected.to_not be_inclusive }
+    end
+  end
+
   # Trailing spaces are ignored unless they are quoted with backlash ("\").
   describe 'ignores trailing spaces' do
     subject { PathSpec::GitIgnoreSpec.new 'foo        ' }
