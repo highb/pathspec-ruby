@@ -38,6 +38,24 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to be_inclusive }
   end
 
+  # A backslash at the end of a pattern is an invalid pattern that never matches.
+  ['foo\\', 'dir/foo\\', '!foo\\', 'foo\\\\\\', "foo\\\r\n"].each do |pattern|
+    describe "does nothing for the trailing backslash in #{pattern.inspect}" do
+      subject { PathSpec::GitIgnoreSpec.new pattern }
+      it { is_expected.to_not match('foo') }
+      it { is_expected.to_not match('dir/foo') }
+      it { is_expected.to_not match('foo\\') }
+      it { is_expected.to_not be_inclusive }
+    end
+  end
+
+  describe 'handles an escaped trailing backslash' do
+    subject { PathSpec::GitIgnoreSpec.new 'foo\\\\' }
+    it { is_expected.to match('foo\\') }
+    it { is_expected.to_not match('foo') }
+    it { is_expected.to be_inclusive }
+  end
+
   describe 'escapes characters with slashes' do
     subject { PathSpec::GitIgnoreSpec.new 'twinkletwinkle\*' }
     it { is_expected.to match('twinkletwinkle*') }

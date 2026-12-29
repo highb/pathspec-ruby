@@ -23,9 +23,10 @@ class PathSpec
         @regex = nil
         @inclusive = nil
 
-        # Patterns containing three or more consecutive stars are invalid and
-        # will be ignored.
-      elsif /\*\*\*+/.match?(pattern) # rubocop:disable Lint/DuplicateBranch
+        # Patterns containing three or more consecutive stars, or ending with
+        # an unescaped back-slash, are invalid and will be ignored. This checks
+        # the original pattern because strip turns 'foo\ ' into 'foo\'.
+      elsif /\*\*\*+|(?<!\\)(\\\\)*\\\r?\n?\z/.match?(original_pattern) # rubocop:disable Lint/DuplicateBranch
         @regex = nil
         @inclusive = nil
 
