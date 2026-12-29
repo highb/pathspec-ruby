@@ -48,6 +48,9 @@ class PathSpec
   end
 
   def match_path(path, root = '/')
+    path = path.to_s if path.is_a?(Pathname)
+    root = root.to_s if root.is_a?(Pathname)
+
     rootpath = Pathname.new(drive_letter_to_path(root))
     relpath = Pathname.new(drive_letter_to_path(path)).relative_path_from(rootpath).to_s
     relpath += '/' if path[-1].chr == '/'
