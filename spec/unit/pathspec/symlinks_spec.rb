@@ -33,7 +33,7 @@ describe PathSpec, '#match_tree with symlinks' do
     expect(PathSpec.new('real/').match_tree(root)).to contain_exactly("#{root}/real", "#{root}/real/file")
   end
 
-  it 'treats the root as a directory even if it is a symlink' do
-    expect(PathSpec.new('*').match_tree("#{root}/foo")).to be_empty
+  it 'does not return the root if it is a symlink' do
+    expect(PathSpec.new('**').match_tree("#{root}/foo")).to be_empty
   end
 end
