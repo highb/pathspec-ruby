@@ -302,4 +302,21 @@ describe PathSpec::GitIgnoreSpec do
     it { is_expected.to match('foo/spam/bar') }
     it { is_expected.to_not match('bar/foo/spam') }
   end
+
+  # Git allows newlines in file names. They are not the start or end of a path.
+  describe 'does not treat a newline as the start or end of a path' do
+    subject { PathSpec::GitIgnoreSpec.new 'foo' }
+    it { is_expected.to_not match("foo\n") }
+    it { is_expected.to_not match("foo\nbar") }
+    it { is_expected.to_not match("x\nfoo") }
+    it { is_expected.to match("a\nb/foo") }
+    it { is_expected.to match("foo/a\nb") }
+  end
+
+  describe 'matches newlines with wildcards' do
+    it { expect(PathSpec::GitIgnoreSpec.new('foo/')).to match("a\nb/foo/c\nd") }
+    it { expect(PathSpec::GitIgnoreSpec.new('a/**')).to match("a/b\nc/d\ne") }
+    it { expect(PathSpec::GitIgnoreSpec.new('a/**/b')).to match("a/x\ny/z/b") }
+    it { expect(PathSpec::GitIgnoreSpec.new('/*.txt')).to match("a\nb.txt") }
+  end
 end
