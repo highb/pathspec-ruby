@@ -368,6 +368,16 @@ describe PathSpec::GitIgnoreSpec, 'bracket expressions' do
     it { is_expected.to_not match("\u0665") }
   end
 
+  describe 'never matches a slash with a bracket' do
+    %w{a[!b]c a[^b]c a[+-9]c a[--0]c a[![:alpha:]]c a[[:punct:]]c}.each do |pattern|
+      context "with #{pattern}" do
+        subject { PathSpec::GitIgnoreSpec.new pattern }
+        it { is_expected.to_not match('a/c') }
+        it { is_expected.to match('a.c') }
+      end
+    end
+  end
+
   describe 'with Ruby warnings turned on' do
     around do |example|
       verbose = $VERBOSE

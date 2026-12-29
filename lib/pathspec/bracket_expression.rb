@@ -42,8 +42,9 @@ class PathSpec
       end
 
       # The items are kept separate because Ruby warns if they overlap in a
-      # single set. As in Git, an unknown class makes the pattern match nothing.
-      regex = "(?#{negated ? '!' : '='}#{items.join('|')})(?m:.)"
+      # single set. As in Git, a bracket never matches a slash, and an unknown
+      # class makes the pattern match nothing.
+      regex = "(?#{negated ? '!' : '='}#{items.join('|')})[^/]"
       [items.all? ? regex : '(?!)', scanner.charpos]
     end
 
